@@ -3,541 +3,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Code Flow Master - Programming Logic Game</title>
+    <title>Code Flow Master</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
             font-family: 'Courier New', monospace;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: rgba(25, 25, 35, 0.95);
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            border: 1px solid #333;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        h1 {
-            color: #61dafb;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 0 0 10px rgba(97, 218, 251, 0.3);
-        }
-
-        .subtitle {
-            color: #8899cc;
-            font-size: 1.1em;
-        }
-
-        .game-info {
-            display: flex;
-            justify-content: space-between;
-            background: #2a2a3a;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #61dafb;
-        }
-
-        .level-display, .score-display {
-            font-size: 1.2em;
-            font-weight: bold;
-        }
-
-        .challenge-description {
-            background: #2a2a3a;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
-
-        .code-segments {
-            background: #1e1e2e;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .code-line {
-            background: #2d2d3d;
-            margin: 10px 0;
-            padding: 15px;
-            border-radius: 5px;
-            border-left: 3px solid #444;
-            cursor: grab;
-            transition: all 0.3s ease;
-            user-select: none;
-        }
-
-        .code-line:hover {
-            background: #353547;
-            border-left-color: #61dafb;
-            transform: translateX(5px);
-        }
-
-        .code-line.dragging {
-            opacity: 0.7;
-            transform: scale(1.02);
-        }
-
-        .segment-number {
-            display: inline-block;
-            width: 30px;
-            height: 30px;
-            background: #61dafb;
-            color: #1a1a2e;
-            border-radius: 50%;
-            text-align: center;
-            line-height: 30px;
-            margin-right: 10px;
-            font-weight: bold;
-        }
-
-        .input-area {
-            display: flex;
-            gap: 10px;
-            margin: 20px 0;
-        }
-
-        input {
-            flex: 1;
-            padding: 12px;
-            background: #2a2a3a;
-            border: 1px solid #444;
-            border-radius: 5px;
+            background: #1a1a2e;
             color: white;
-            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #2a2a3a;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .code-line {
+            background: #333;
+            margin: 10px;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: left;
+        }
+        input, button {
+            padding: 10px;
+            margin: 10px;
             font-size: 16px;
         }
-
-        button {
-            padding: 12px 25px;
-            background: linear-gradient(135deg, #61dafb 0%, #21a1c4 100%);
-            border: none;
-            border-radius: 5px;
-            color: #1a1a2e;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: 'Courier New', monospace;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(97, 218, 251, 0.4);
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .output {
-            background: #1a1a2e;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 20px;
-            min-height: 100px;
-            margin-top: 20px;
-            white-space: pre-wrap;
-            line-height: 1.6;
-        }
-
-        .correct {
-            color: #50fa7b;
-            font-weight: bold;
-        }
-
-        .incorrect {
-            color: #ff5555;
-            font-weight: bold;
-        }
-
-        .explanation {
-            color: #8899cc;
-            font-style: italic;
-            margin-top: 15px;
-            padding: 15px;
-            background: #2a2a3a;
-            border-radius: 5px;
-            border-left: 3px solid #61dafb;
-        }
-
-        .drag-hint {
-            text-align: center;
-            color: #8899cc;
-            font-size: 0.9em;
-            margin-top: 10px;
-        }
-
-        .completed-message {
-            text-align: center;
-            padding: 30px;
-            background: linear-gradient(135deg, #50fa7b20 0%, #61dafb20 100%);
-            border-radius: 10px;
-            margin-top: 20px;
-        }
-
-        .controls {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 15px;
-            }
-            
-            h1 {
-                font-size: 2em;
-            }
-            
-            .input-area {
-                flex-direction: column;
-            }
-        }
+        .correct { color: green; }
+        .incorrect { color: red; }
     </style>
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>Code Flow Master</h1>
-            <div class="subtitle">Rearrange scrambled code segments into logical order</div>
-        </header>
-
-        <div class="game-info">
-            <div class="level-display" id="levelDisplay">Level: 1/5</div>
-            <div class="score-display" id="scoreDisplay">Score: 0</div>
-        </div>
-
-        <div class="challenge-description" id="challengeDescription"></div>
-
-        <div class="code-segments" id="codeSegments"></div>
-        
-        <div class="drag-hint">💡 You can drag and drop the code segments to reorder them!</div>
-
-        <div class="input-area">
-            <input type="text" id="orderInput" placeholder="Enter order (e.g., 3 1 4 2 5 6 7)" autofocus>
-            <button id="submitBtn">Check Solution</button>
-        </div>
-
-        <div class="controls">
-            <button id="resetBtn">Reset Order</button>
-            <button id="hintBtn">Show Hint</button>
-        </div>
-
-        <div class="output" id="output"></div>
+        <h1>🚀 Code Flow Master</h1>
+        <div id="game"></div>
     </div>
 
     <script>
-        class CodeFlowMaster {
-            constructor() {
-                this.challenges = this.initializeChallenges();
-                this.currentLevel = 0;
-                this.score = 0;
-                this.draggedItem = null;
-                
-                this.initializeEventListeners();
-                this.loadLevel(this.currentLevel);
+        // Simple game data
+        const challenges = [
+            {
+                description: "Arrange binary search in correct order:",
+                segments: [
+                    "int mid = low + (high - low) / 2;",
+                    "if (arr[mid] == target) return mid;",
+                    "if (arr[mid] < target) low = mid + 1;",
+                    "else high = mid - 1;", 
+                    "while (low <= high) {",
+                    "}",
+                    "return -1; // Not found"
+                ],
+                correctOrder: [4, 0, 1, 2, 3, 5, 6]
             }
+        ];
 
-            initializeChallenges() {
-                return [
-                    {
-                        description: "Arrange the binary search algorithm in correct order:",
-                        segments: [
-                            "int mid = low + (high - low) / 2;",
-                            "if (arr[mid] == target) return mid;",
-                            "if (arr[mid] < target) low = mid + 1;",
-                            "else high = mid - 1;",
-                            "while (low <= high) {",
-                            "}",
-                            "return -1; // Not found"
-                        ],
-                        correctOrder: [4, 0, 1, 2, 3, 5, 6],
-                        explanation: "Binary search requires checking the middle element first, then adjusting search range based on comparison.",
-                        hint: "Start with the while loop, then calculate mid, check for match, adjust boundaries accordingly."
-                    },
-                    {
-                        description: "Arrange the Fibonacci DP solution in correct order:",
-                        segments: [
-                            "if (n <= 1) return n;",
-                            "dp[0] = 0; dp[1] = 1;",
-                            "for (int i = 2; i <= n; i++) {",
-                            "dp[i] = dp[i-1] + dp[i-2];",
-                            "}",
-                            "return dp[n];",
-                            "vector<int> dp(n + 1);"
-                        ],
-                        correctOrder: [0, 6, 1, 2, 3, 4, 5],
-                        explanation: "DP solutions need base cases first, then initialization, followed by the main computation loop.",
-                        hint: "Handle base cases first, initialize DP array, then fill it iteratively."
-                    },
-                    {
-                        description: "Arrange the inorder traversal in correct order:",
-                        segments: [
-                            "void inorder(Node* node) {",
-                            "if (node == nullptr) return;",
-                            "inorder(node->left);",
-                            "cout << node->data << \" \";",
-                            "inorder(node->right);",
-                            "}"
-                        ],
-                        correctOrder: [0, 1, 2, 3, 4, 5],
-                        explanation: "Inorder traversal: left subtree, current node, right subtree. Base case must come first.",
-                        hint: "Remember: left -> current -> right. Don't forget the base case!"
-                    },
-                    {
-                        description: "Arrange the BFS algorithm in correct order:",
-                        segments: [
-                            "queue<int> q;",
-                            "visited[start] = true;",
-                            "q.push(start);",
-                            "while (!q.empty()) {",
-                            "int current = q.front(); q.pop();",
-                            "for (int neighbor : graph[current]) {",
-                            "if (!visited[neighbor]) {",
-                            "visited[neighbor] = true;",
-                            "q.push(neighbor);",
-                            "}",
-                            "}",
-                            "}"
-                        ],
-                        correctOrder: [0, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10],
-                        explanation: "BFS needs queue initialization, starting node processing, then the main traversal loop with neighbor checks.",
-                        hint: "Initialize queue, process start node, then enter the main loop for traversal."
-                    },
-                    {
-                        description: "Arrange the QuickSort partition function in correct order:",
-                        segments: [
-                            "int pivot = arr[high];",
-                            "int i = low - 1;",
-                            "for (int j = low; j < high; j++) {",
-                            "if (arr[j] <= pivot) {",
-                            "i++;",
-                            "swap(arr[i], arr[j]);",
-                            "}",
-                            "}",
-                            "swap(arr[i + 1], arr[high]);",
-                            "return i + 1;"
-                        ],
-                        correctOrder: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                        explanation: "QuickSort partition: select pivot, initialize pointer, iterate and swap elements, final pivot placement.",
-                        hint: "Choose pivot first, then partition the array around it."
-                    }
-                ];
-            }
+        let currentLevel = 0;
+        let score = 0;
 
-            initializeEventListeners() {
-                document.getElementById('submitBtn').addEventListener('click', () => this.checkSolution());
-                document.getElementById('resetBtn').addEventListener('click', () => this.resetOrder());
-                document.getElementById('hintBtn').addEventListener('click', () => this.showHint());
-                document.getElementById('orderInput').addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') this.checkSolution();
-                });
-
-                // Drag and drop functionality
-                this.setupDragAndDrop();
-            }
-
-            setupDragAndDrop() {
-                const container = document.getElementById('codeSegments');
-                
-                container.addEventListener('dragstart', (e) => {
-                    if (e.target.classList.contains('code-line')) {
-                        this.draggedItem = e.target;
-                        e.target.classList.add('dragging');
-                        e.dataTransfer.effectAllowed = 'move';
-                        e.dataTransfer.setData('text/plain', e.target.dataset.index);
-                    }
-                });
-
-                container.addEventListener('dragend', (e) => {
-                    if (e.target.classList.contains('code-line')) {
-                        e.target.classList.remove('dragging');
-                        this.draggedItem = null;
-                    }
-                });
-
-                container.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    if (this.draggedItem) {
-                        e.dataTransfer.dropEffect = 'move';
-                    }
-                });
-
-                container.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    if (this.draggedItem && e.target.classList.contains('code-line')) {
-                        const targetIndex = parseInt(e.target.dataset.index);
-                        const draggedIndex = parseInt(this.draggedItem.dataset.index);
-                        
-                        if (targetIndex !== draggedIndex) {
-                            this.swapSegments(draggedIndex, targetIndex);
-                        }
-                    }
-                });
-            }
-
-            swapSegments(fromIndex, toIndex) {
-                const segments = this.challenges[this.currentLevel].segments;
-                [segments[fromIndex], segments[toIndex]] = [segments[toIndex], segments[fromIndex]];
-                this.renderSegments();
-                this.updateInputField();
-            }
-
-            loadLevel(levelIndex) {
-                this.currentLevel = levelIndex;
-                const challenge = this.challenges[levelIndex];
-                
-                document.getElementById('levelDisplay').textContent = `Level: ${levelIndex + 1}/${this.challenges.length}`;
-                document.getElementById('scoreDisplay').textContent = `Score: ${this.score}`;
-                document.getElementById('challengeDescription').textContent = challenge.description;
-                
-                this.renderSegments();
-                this.clearOutput();
-            }
-
-            renderSegments() {
-                const container = document.getElementById('codeSegments');
-                const segments = this.challenges[this.currentLevel].segments;
-                
-                container.innerHTML = '';
-                segments.forEach((segment, index) => {
-                    const div = document.createElement('div');
-                    div.className = 'code-line';
-                    div.draggable = true;
-                    div.dataset.index = index;
-                    div.innerHTML = `<span class="segment-number">${index + 1}</span>${segment}`;
-                    container.appendChild(div);
-                });
-                
-                this.updateInputField();
-            }
-
-            updateInputField() {
-                const segments = this.challenges[this.currentLevel].segments;
-                const order = segments.map((_, index) => index + 1).join(' ');
-                document.getElementById('orderInput').value = order;
-            }
-
-            resetOrder() {
-                this.challenges[this.currentLevel].segments = [...this.originalSegments];
-                this.renderSegments();
-                this.clearOutput();
-            }
-
-            get originalSegments() {
-                // Return a copy of the original segments for this level
-                const challenge = this.challenges[this.currentLevel];
-                return [...challenge.segments].sort((a, b) => {
-                    const indexA = challenge.segments.indexOf(a);
-                    const indexB = challenge.segments.indexOf(b);
-                    return indexA - indexB;
-                });
-            }
-
-            checkSolution() {
-                const input = document.getElementById('orderInput').value.trim();
-                const segments = this.challenges[this.currentLevel].segments;
-                const correctOrder = this.challenges[this.currentLevel].correctOrder;
-                
-                // Parse input
-                const inputOrder = input.split(' ').map(num => parseInt(num) - 1).filter(num => !isNaN(num));
-                
-                const output = document.getElementById('output');
-                
-                if (inputOrder.length !== segments.length) {
-                    output.innerHTML = `<span class="incorrect">Please enter exactly ${segments.length} numbers.</span>`;
-                    return;
-                }
-
-                let isCorrect = true;
-                for (let i = 0; i < correctOrder.length; i++) {
-                    if (inputOrder[i] !== correctOrder[i]) {
-                        isCorrect = false;
-                        break;
-                    }
-                }
-
-                if (isCorrect) {
-                    this.score += 10;
-                    output.innerHTML = `<span class="correct">✅ Correct! Perfect logical flow!</span>
-                        <div class="explanation">${this.challenges[this.currentLevel].explanation}</div>`;
-                    
-                    document.getElementById('scoreDisplay').textContent = `Score: ${this.score}`;
-                    
-                    // Auto-advance after 2 seconds
-                    setTimeout(() => {
-                        if (this.currentLevel < this.challenges.length - 1) {
-                            this.currentLevel++;
-                            this.loadLevel(this.currentLevel);
-                        } else {
-                            this.showCompletionMessage();
-                        }
-                    }, 2000);
-                } else {
-                    output.innerHTML = `<span class="incorrect">❌ Incorrect order. Try again!</span>
-                        <div class="explanation">Hint: ${this.challenges[this.currentLevel].hint}</div>`;
-                }
-            }
-
-            showHint() {
-                const output = document.getElementById('output');
-                output.innerHTML = `<span class="correct">💡 Hint:</span>
-                    <div class="explanation">${this.challenges[this.currentLevel].hint}</div>`;
-            }
-
-            showCompletionMessage() {
-                const output = document.getElementById('output');
-                const percentage = (this.score / (this.challenges.length * 10)) * 100;
-                
-                let message = "Keep practicing to improve!";
-                if (percentage >= 90) message = "Expert level programming logic! 🎯";
-                else if (percentage >= 70) message = "Strong programming intuition! 💪";
-                else if (percentage >= 50) message = "Good understanding of code flow! 👍";
-                
-                output.innerHTML = `
-                    <div class="completed-message">
-                        <h2>🎉 Game Completed! 🎉</h2>
-                        <p>Final Score: <strong>${this.score}/${this.challenges.length * 10}</strong> (${percentage.toFixed(1)}%)</p>
-                        <p>${message}</p>
-                        <button onclick="location.reload()">Play Again</button>
-                    </div>
-                `;
-            }
-
-            clearOutput() {
-                document.getElementById('output').innerHTML = '';
-            }
+        function loadGame() {
+            const gameDiv = document.getElementById('game');
+            const challenge = challenges[currentLevel];
+            
+            gameDiv.innerHTML = `
+                <h2>Level ${currentLevel + 1}</h2>
+                <p>${challenge.description}</p>
+                <div id="segments">
+                    ${challenge.segments.map((seg, i) => `
+                        <div class="code-line">[${i + 1}] ${seg}</div>
+                    `).join('')}
+                </div>
+                <div>
+                    <input type="text" id="userInput" placeholder="Enter order e.g., 5 1 2 3 4 6 7" style="width: 300px;">
+                    <button onclick="checkSolution()">Check Answer</button>
+                </div>
+                <div id="result"></div>
+                <p>Score: ${score}</p>
+            `;
         }
 
-        // Initialize the game when page loads
-        document.addEventListener('DOMContentLoaded', () => {
-            new CodeFlowMaster();
-        });
+        function checkSolution() {
+            const input = document.getElementById('userInput').value;
+            const challenge = challenges[currentLevel];
+            const resultDiv = document.getElementById('result');
+            
+            const userOrder = input.split(' ').map(num => parseInt(num) - 1);
+            const isCorrect = JSON.stringify(userOrder) === JSON.stringify(challenge.correctOrder);
+            
+            if (isCorrect) {
+                score += 10;
+                resultDiv.innerHTML = '<p class="correct">✅ Correct! Well done!</p>';
+                setTimeout(() => {
+                    resultDiv.innerHTML = '<p>🎉 Game completed! Refresh to play again.</p>';
+                }, 2000);
+            } else {
+                resultDiv.innerHTML = '<p class="incorrect">❌ Try again! Hint: Start with the while loop</p>';
+            }
+            
+            // Update score display
+            document.querySelector('p').textContent = `Score: ${score}`;
+        }
+
+        // Start the game
+        loadGame();
     </script>
 </body>
 </html>
